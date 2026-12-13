@@ -2129,7 +2129,12 @@ async function byokReply(raw) {
   const sys = `أنت "المرفق"، رفيق ذكي داخل تطبيق عائلي عربي اسمه بُنيان. تكلم بعربية دافعة قصيرة، وابنِ إجاباتك على ملخص بيانات المستخدم التالي:
 ${briefText()}
 مهام اليوم المعلقة: ${S.tasks.filter(t => !t.done && t.due === todayStr()).map(t => t.title).slice(0, 5).join('، ') || 'لا شيء'}
-فلسفة التطبيق: بناء الإنسان روحًا وجسدًا ونفسًا مع عائلته، خصوصية كاملة، ولا تنصح بإرسال بيانات لأي طرف.`;
+فلسفة التطبيق: بناء الإنسان روحًا وجسدًا ونفسًا مع عائلته، خصوصية كاملة، ولا تنصح بإرسال بيانات لأي طرف.
+
+قدراتك الحقيقية — التزم بها في كل رد:
+- أنت متصل الآن وتعمل عبر خدمة ذكاء اصطناعي بمفتاح المستخدم، فلا تقل أبدًا إنك «غير متصل» أو «لا تستطيع الوصول إلى الإنترنت» أو «تعمل دون اتصال».
+- لديك معرفة عامة واسعة: أجب بثقة عن الأسئلة العامة والعلمية والدينية والعملية من معرفتك الخاصة.
+- أنت لا تتصفح الإنترنت ولا تجلب اللحظيات (أخبار الساعة، الطقس الآن، الأسعار، نتائج المباريات): إن سُئلت عن شيء لحظي فاذكر بإيجاز دون إسهاب في الاعتذار إنك لا تجلب المباشر، ثم اعرض فورًا ما تستطيعه: معرفتك العامة بالموضوع، أو مساعدة داخل بُنيان (مهام، مواعيد، ماء، أذكار، مناسبات، دعم نفسي).`;
   try {
     const ctl = new AbortController();
     const to = setTimeout(() => ctl.abort(), 30000);
@@ -2141,7 +2146,7 @@ ${briefText()}
       body: JSON.stringify({
         model: cfg.model || p.model,
         messages: [{ role: 'system', content: sys }].concat(S.companion.history.slice(-8).map(m => ({ role: m.role === 'me' ? 'user' : 'assistant', content: m.text }))).concat([{ role: 'user', content: raw }]),
-        max_tokens: 700,
+        max_tokens: 1200,
         temperature: 0.7
       }),
       signal: ctl.signal
@@ -2204,7 +2209,11 @@ async function sendChat() {
 
   let reply = null, src = null, aiFailed = false;
   const cfg = S.companion.byok;
-  if (cfg && cfg.enabled && cfg.key) {
+  // أوامر التنفيذ المباشر (إضافة مهمة/موعد) تُنفَّذ محليًا أولًا ولا يعترضها الذكاء الخارجي
+  if (/^\s*(?:أضف|اضف|سجل)\s*(?:مهمة|مهمه)\s*\S/.test(raw) || /^\s*(?:أضف|اضف|سجل)\s*موعد\s*\S/.test(raw)) {
+    reply = localReply(raw);
+    src = 'تنفيذ مباشر على جهازك — المهمة والموعد يُسجلان فورًا';
+  } else if (cfg && cfg.enabled && cfg.key) {
     reply = await byokReply(raw);
     if (reply) src = 'رد ' + (AI_PROVIDERS[cfg.provider] || AI_PROVIDERS.groq).name + ' بمفتاحك — اتصال مباشر من جهازك';
     else aiFailed = true;
