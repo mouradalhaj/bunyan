@@ -902,7 +902,7 @@ const I = {
   spirit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 13.2A8.6 8.6 0 1 1 10.8 3a7 7 0 1 0 10.2 10.2z"/></svg>',
   health:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3s-6 6.4-6 10.5a6 6 0 0 0 12 0C18 9.4 12 3 12 3z"/></svg>',
   mind:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 9.5h.01M15 9.5h.01"/></svg>',
-  settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34 1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87 1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>',
+  settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>',
   bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M10.3 21a2 2 0 0 0 3.4 0"/></svg>',
   trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4.5 12.5l5 5 10-11"/></svg>',
@@ -996,6 +996,11 @@ function loadState() {
         b.provider = /groq/.test(u) ? 'groq' : /googleapis|gemini/.test(u) ? 'gemini' : /openrouter/.test(u) ? 'openrouter' : 'custom';
         if (b.provider !== 'custom') delete b.url;
         b.model = b.model === 'gpt-4o-mini' ? '' : b.model;
+      }
+      // ترحيل 2026: نماذج افتراضية توقفت لدى المزودين (Groq/Gemini/OpenRouter) — نُفرغ الحقل ليأخذ الافتراضي المحدَّث تلقائيًا
+      if (b && b.model) {
+        const DEAD = { groq: 'llama-3.3-70b-versatile', gemini: 'gemini-2.0-flash', openrouter: 'meta-llama/llama-3.3-70b-instruct:free' };
+        if (DEAD[b.provider] === b.model) { b.model = ''; save(); }
       }
     }
   } catch (e) { console.warn('تعذر قراءة البيانات المحلية', e); }
@@ -2016,9 +2021,9 @@ const CHAT_CHIPS = ['إيقاع اليوم', 'أضف مهمة', 'دعاء لقل
 
 /* مزودات الذكاء الخارجي — كلها توافق معيار OpenAI ويستدعيها المتصفح مباشرة بمفتاحك */
 const AI_PROVIDERS = {
-  gemini:     { name: 'Gemini',     endpoint: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.0-flash',                      keyHint: 'يبدأ بـ AIza',  keyUrl: 'https://aistudio.google.com/apikey' },
-  groq:       { name: 'Groq',       endpoint: 'https://api.groq.com/openai/v1',                          model: 'llama-3.3-70b-versatile',               keyHint: 'يبدأ بـ gsk_',  keyUrl: 'https://console.groq.com/keys' },
-  openrouter: { name: 'OpenRouter', endpoint: 'https://openrouter.ai/api/v1',                            model: 'meta-llama/llama-3.3-70b-instruct:free', keyHint: 'يبدأ بـ sk-or-', keyUrl: 'https://openrouter.ai/keys' },
+  gemini:     { name: 'Gemini',     endpoint: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-3.6-flash',                      keyHint: 'يبدأ بـ AIza',  keyUrl: 'https://aistudio.google.com/apikey' },
+  groq:       { name: 'Groq',       endpoint: 'https://api.groq.com/openai/v1',                          model: 'openai/gpt-oss-20b',                    keyHint: 'يبدأ بـ gsk_',  keyUrl: 'https://console.groq.com/keys' },
+  openrouter: { name: 'OpenRouter', endpoint: 'https://openrouter.ai/api/v1',                            model: 'google/gemma-4-31b-it:free',            keyHint: 'يبدأ بـ sk-or-', keyUrl: 'https://openrouter.ai/keys' },
   custom:     { name: 'خدمة مخصصة', endpoint: '',                                                        model: '',                                      keyHint: 'حسب خدمتك',    keyUrl: '' }
 };
 
@@ -2316,6 +2321,7 @@ async function testAiConnection() {
     msg = ok ? 'الاتصال ناجح — ' + p.name + ' مستعدة للحوار مع بُنيان'
       : res.status === 401 ? 'المفتاح غير صالح (رمز 401) — تحقق من نسخه كاملًا'
       : res.status === 429 ? 'تجاوزت حصة الخدمة المؤقتة (رمز 429) — انتظر قليلًا أو غيّر النموذج'
+      : res.status === 404 ? 'الخدمة ردت برمز 404 — النموذج المطلوب توقف أو غير متاح لمفتاحك؛ اجعل حقل «النموذج» فارغًا ليأخذ الافتراضي المحدَّث ثم احفظ واختبر مجددًا'
       : 'الخدمة ردت برمز ' + res.status + ' — تحقق من اسم النموذج والمفتاح';
   } catch (e) { msg = 'تعذر الوصول للخدمة — تحقق من الإنترنت أو عنوان الخدمة'; }
   btn.disabled = false; btn.textContent = 'اختبار الاتصال';
@@ -2494,4 +2500,3 @@ boot();
 </script>
 </body>
 </html>
-
