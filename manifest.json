@@ -1,0 +1,35 @@
+{
+  "name": "بُنيان — رفيق العائلة المتكامل",
+  "short_name": "بُنيان",
+  "description": "منظومة العائلة وبناء الإنسان المتكامل: روح وجسد ونفس، مهام وخطط ومواعيد، عناية صحية ونفسية، تغذية روحية، ومرفق ذكي يحاورك — كل ذلك بخصوصية كاملة وعمل دون اتصال. Bunyan — the integrated family & self-builder PWA, offline-first.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a1226",
+  "theme_color": "#0a1226",
+  "categories": ["lifestyle", "health", "productivity"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
